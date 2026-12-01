@@ -28,6 +28,7 @@ def main():
     ap.add_argument("--bg", required=True); ap.add_argument("--amb", required=True)
     ap.add_argument("--out", required=True); ap.add_argument("--scrim", type=int, default=150)
     ap.add_argument("--dim", type=int, default=40)
+    ap.add_argument("--alpha-out", help="also write a transparent overlay (ProRes 4444 .mov with the voice) to this path")
     ap.add_argument("--voice-dir", default=VDIR, help="folder with CalmDepths_Narrator_Short_v2.wav, words.json, optional captions.json")
     a = ap.parse_args()
     vdir = a.voice_dir
@@ -60,6 +61,13 @@ def main():
            "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS),
            "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-movflags", "+faststart", a.out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    pa = None
+    if a.alpha_out:
+        pa = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS),
+                               "-i", "-", "-i", vo, "-filter_complex",
+                               f"[1:a]aresample=48000,adelay={int(VO_START*1000)}|{int(VO_START*1000)},apad,atrim=0:{DUR}[a]",
+                               "-map", "0:v", "-map", "[a]", "-t", str(DUR), "-c:v", "prores_ks", "-profile:v", "4444",
+                               "-pix_fmt", "yuva444p10le", "-c:a", "pcm_s16le", a.alpha_out], stdin=subprocess.PIPE)
     sub_in = vo_end + 0.5; press = sub_in + 1.2
     for fi in range(int(DUR * FPS)):
         t = fi / FPS
@@ -103,7 +111,9 @@ def main():
             bl = bell.rotate(ang, resample=Image.BICUBIC, center=(bell.width / 2, bell.height * 0.2))
             fr.alpha_composite(with_alpha(bl, ks), (x0 + yt.width + 24 + sub.width + 24, y0 + (sub.height - bell.height) // 2))
         p.stdin.write(fr.tobytes())
+        if pa: pa.stdin.write(fr.tobytes())
     p.stdin.close(); p.wait()
+    if pa: pa.stdin.close(); pa.wait()
     if p.returncode: sys.exit("ffmpeg failed")
     print("wrote", a.out)
 
