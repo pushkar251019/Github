@@ -27,3 +27,11 @@ no longer covers it.
 - The thumbnail reuses the existing Shiva artwork from the site, recomposed by `thumb.py`
   with Cormorant Garamond and Tiro Devanagari Sanskrit (both open-license fonts).
 - `previews/` shows how both look on the live page.
+
+## 3. Pinterest / link-preview pins (1000x1500, 2:3)
+`pins/` – replaces the plain brown cards:
+- pin-30-day-calm-reset → /30-day-calm-reset-journal.pdf
+- pin-7-days-calm-breathing → /7-days-of-calm.pdf
+- pin-om-chanting-sleep → /om-chanting-for-sleep/
+- pin-gayatri-mantra → /gayatri-mantra-meaning-benefits/
+Made by `pins.py` (background art from `art_pin.py`).
