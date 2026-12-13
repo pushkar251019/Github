@@ -31,7 +31,7 @@ Created by Calm Depths with AI assistance (Google Gemini for the chant and artwo
 **Tags**
 om suryaya namah, surya mantra, sunday mantra, surya mantra 108 times, ravivar mantra, sun mantra, mantra chanting 108, morning mantra, surya dev, mantra meditation, calm depths
 
-**Video file:** exports/CalmDepths_Mantra_Sunday_Surya_108.mp4 (5:55)
+**Video file:** exports/CalmDepths_Mantra_Sunday_Surya_108.mp4 (5:47)
 
 **Settings**
 - Altered or synthetic content: **Yes**. The chant audio and artwork are AI-generated (Gemini).
