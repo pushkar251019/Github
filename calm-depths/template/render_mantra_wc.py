@@ -91,7 +91,7 @@ def caption(cfg, phase):
     def draw(d, o, glow=False):
         x = 60
         for i, ((a, b), w) in enumerate(zip(toks, ws)):
-            lit = (phase == 1 and i == 0) or (phase == 2 and i > 0)
+            lit = (i == phase[1]) if isinstance(phase, tuple) else ((phase == 1 and i == 0) or (phase == 2 and i > 0))
             if glow and not lit: x += w + gap; continue
             col = o if o else ((255, 214, 130) if lit else (232, 226, 214, 150))
             d.text((x + w / 2, 70), a, font=dv, fill=col, anchor="mm")
@@ -108,7 +108,7 @@ def main():
     ap.add_argument("--out", required=True); ap.add_argument("--still", type=float, nargs="*")
     ap.add_argument("--crf", type=int, default=20)
     a = ap.parse_args(); cfg = DAYS[a.day]
-    tm = json.load(open(a.timing)); starts = tm["starts"]; dur = tm["duration"]; wo = tm["om_len"] - 0.12
+    tm = json.load(open(a.timing)); starts = tm["starts"]; dur = tm["duration"]; wo = tm["om_len"] - 0.12; wt = tm.get("word_times", [])
     base = cv2.cvtColor(cv2.imread(a.bg), cv2.COLOR_BGR2RGB).astype(np.float32)
     base = base * (1 - scrim()) + 0 * scrim()
     txt = static_text(cfg); txt_a = np.asarray(txt, np.float32) / 255
@@ -132,7 +132,12 @@ def main():
         fr = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
         if n not in cc: cc.clear(); cc[n] = counter(n, fonts)
         fr.alpha_composite(cc[n], (330 - 350, 200))
-        dt = t - last; phase = 1 if 0 <= dt < wo else (2 if wo <= dt < wo + 2.0 else 0)
+        dt = t - last
+        if wt and len(wt) == len(cfg["words"]):
+            k = max([i for i, w in enumerate(wt) if dt >= w - 0.05], default=-1)
+            phase = ("w", k) if 0 <= k and dt < wt[-1] + 1.6 else 0
+        else:
+            phase = 1 if 0 <= dt < wo else (2 if wo <= dt < wo + 2.0 else 0)
         if phase not in capc: capc[phase] = caption(cfg, phase)
         fr.alpha_composite(capc[phase], (20, 820))
         dd = ImageDraw.Draw(fr)
