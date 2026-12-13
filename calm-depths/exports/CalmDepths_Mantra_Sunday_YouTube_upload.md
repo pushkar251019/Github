@@ -34,4 +34,4 @@ om suryaya namah, surya mantra, sunday mantra, surya mantra 108 times, ravivar m
 **Settings**
 - Altered or synthetic content: **Yes**. The chant voice is AI/TTS-assisted.
 - Category: People & Blogs, or Education
-- Thumbnail: a still from the video at the 108 count, or ask me for a dedicated one.
+- Thumbnail: exports/thumbnails/CalmDepths_Thumb_Mantra_Sunday.jpg
