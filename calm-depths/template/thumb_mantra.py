@@ -15,7 +15,9 @@ INK = (34, 30, 24); RED = (200, 40, 30); CREAM = (250, 243, 230); YEL = (246, 19
 DAYS = {"sunday": dict(deva="सूर्य मंत्र", latin="OM SURYAYA NAMAH", pill="SUNDAY  ·  108 CHANTS",
                        disc=(222, 70, 30), disc2=(245, 150, 40)),
         "monday": dict(deva="चन्द्र बीज मंत्र", latin="CHANDRA BEEJ MANTRA", pill="MONDAY  ·  30 MINUTES",
-                       disc=(150, 170, 200), disc2=(238, 240, 245), accent=(40, 62, 120), rays=False)}
+                       disc=(150, 170, 200), disc2=(238, 240, 245), accent=(40, 62, 120), rays=False),
+        "tuesday": dict(deva="हनुमान मंत्र", latin="OM HUM HANUMATE NAMAH", pill="TUESDAY  ·  30 MINUTES",
+                        disc=(196, 64, 22), disc2=(250, 160, 60), accent=(150, 42, 20))}
 
 def noise(shape, scale, seed, blur):
     rng = np.random.default_rng(seed)

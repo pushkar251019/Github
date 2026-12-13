@@ -28,7 +28,13 @@ DAYS = {"sunday": dict(
            ("चन्द्रमसे", "Chandramase"), ("नमः", "Namaḥ")],
     day="MONDAY · SOMVAR", deity="Chandra Dev · the Moon God",
     benefit="Traditionally chanted for a calm mind, emotional balance and intuition",
-    sun=(1470, 236), glow=(205, 220, 255))}
+    sun=(1470, 236), glow=(205, 220, 255)),
+  "tuesday": dict(
+    mantra="ॐ हं हनुमते नमः", translit="Om Hum Hanumate Namaḥ", meaning="Salutations to Lord Hanuman",
+    words=[("ॐ", "Om"), ("हं", "Hum"), ("हनुमते", "Hanumate"), ("नमः", "Namaḥ")],
+    day="TUESDAY · MANGALVAR", deity="Hanuman Ji · Lord of strength and devotion",
+    benefit="Traditionally chanted for strength, courage and protection",
+    sun=(1470, 236), glow=(255, 170, 80))}
 
 def fit(name, size, text, maxw, wght=None):
     d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
