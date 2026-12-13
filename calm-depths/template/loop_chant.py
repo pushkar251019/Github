@@ -13,19 +13,22 @@ ap.add_argument("--cycles", nargs="+", required=True)
 ap.add_argument("--count", type=int, default=108)
 ap.add_argument("--words-at", type=float, default=0.9)
 ap.add_argument("--xf", type=float, default=0.02)
+ap.add_argument("--room", default="6.74:7.00", help="quiet stretch of the clip used to fill extra pauses")
 a = ap.parse_args()
 x, sr = sf.read(a.ref, dtype="float32")
 if x.ndim == 1: x = np.stack([x, x], 1)
+xf = int(a.xf * sr); ramp = np.sin(np.linspace(0, np.pi / 2, xf))[:, None] ** 2
 def cut(c):
     p = c.split(":"); s, e = float(p[0]), float(p[1]); pad = float(p[2]) if len(p) > 2 else 0.0
     seg = x[int(s * sr):int(e * sr)].copy()
-    if pad > 0:                                  # extra breath: fade the tail, then quiet room tone
-        f = int(0.06 * sr); seg[-f:] *= np.linspace(1, 0.15, f)[:, None]
-        tone = seg[-f:].mean() * 0 + np.random.default_rng(0).normal(0, 1e-4, (int(pad * sr), 2)).astype(np.float32)
-        seg = np.concatenate([seg, tone])
+    if pad > 0:                                  # extra breath filled with the clip's own room tone
+        rt = x[int(float(a.room.split(":")[0]) * sr):int(float(a.room.split(":")[1]) * sr)].copy()
+        L = int(pad * sr) + 2 * xf
+        tone = np.concatenate([rt] * (L // len(rt) + 1))[:L]
+        r = np.sin(np.linspace(0, np.pi / 2, xf))[:, None] ** 2
+        seg = np.concatenate([seg[:-xf], seg[-xf:] * (1 - r) + tone[:xf] * r, tone[xf:]])
     return seg
 cyc = [cut(c) for c in a.cycles]
-xf = int(a.xf * sr); ramp = np.sin(np.linspace(0, np.pi / 2, xf))[:, None] ** 2
 def append(buf, seg):
     if not len(buf): return seg.copy()
     seg = seg.copy(); head = buf[-xf:] * (1 - ramp) + seg[:xf] * ramp
