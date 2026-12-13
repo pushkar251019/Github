@@ -150,12 +150,69 @@ def bansuri(n, f0=110.0, every=10.8, lead=4.0):
     return np.stack([out * 0.9, out], 1)
 
 
+def epiano(f, dur):
+    """Rhodes-like FM tone."""
+    t = np.arange(int(dur * SR)) / SR
+    idx = 1.6 * np.exp(-t / 0.35) + 0.25
+    y = np.sin(2 * np.pi * f * t + idx * np.sin(2 * np.pi * f * t)) * np.exp(-t / 2.6)
+    y += 0.12 * np.sin(2 * np.pi * f * 4.0 * t) * np.exp(-t / 0.18)          # tine
+    return (y * np.minimum(1, t / 0.004)).astype(np.float32)
+
+
+def kick(f0=58.0, dur=0.9):
+    t = np.arange(int(dur * SR)) / SR
+    f = f0 * (1 + 1.4 * np.exp(-t / 0.035))
+    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.28)
+    skin = ss.lfilter(*ss.butter(2, [180 / (SR / 2), 900 / (SR / 2)], 'band'), rng.standard_normal(len(t))) * np.exp(-t / 0.05) * 0.25
+    return (y + skin).astype(np.float32)
+
+
+def shaker(dur=0.18):
+    t = np.arange(int(dur * SR)) / SR
+    y = ss.lfilter(*ss.butter(2, 5500 / (SR / 2), 'high'), rng.standard_normal(len(t)))
+    return (y * np.minimum(1, t / 0.03) * np.exp(-t / 0.05)).astype(np.float32)
+
+
+def modern_bed(n, f0, unit, lead):
+    """Earthy-modern groove: frame-drum heartbeat, soft shaker, e-piano chords, sub bass."""
+    out = np.zeros((n, 2), np.float32); beat = unit / 4
+    K, S = kick(), shaker()
+    prog = [[1, 1.25, 1.5, 2], [0.889, 1.111, 1.333, 1.778], [0.833, 1.0, 1.25, 1.667], [0.75, 1.0, 1.125, 1.5]]
+    bars = int(n / SR / unit) + 1
+    for b in range(bars):
+        t0 = lead - 4 * beat + b * unit
+        groove_on = t0 >= lead - 0.01
+        for k in range(4):
+            tb = t0 + k * beat; s = int(tb * SR)
+            if s < 0 or s >= n: continue
+            if groove_on and k in (0, 2):
+                g = 1.3 if k == 0 else 0.7; e = min(n, s + len(K)); out[s:e] += (K[:e - s] * g)[:, None]
+            if groove_on:
+                for half, g, pan in ((0.5, 1.8, 0.7), (0.75, 0.9, 0.3)):
+                    ss_ = int((tb + half * beat) * SR); e = min(n, ss_ + len(S))
+                    if ss_ < n: out[ss_:e, 0] += S[:e - ss_] * g * (1 - pan); out[ss_:e, 1] += S[:e - ss_] * g * pan
+        ch = prog[(b // 2) % len(prog)]
+        if b % 2 == 0:                       # chord every 2 chants, gently rolled
+            for j, r in enumerate(ch):
+                s = int((t0 + j * 0.06) * SR)
+                if 0 <= s < n:
+                    y = epiano(f0 * 2 * r, 2 * unit); e = min(n, s + len(y)); pan = 0.3 + 0.13 * j
+                    out[s:e, 0] += y[:e - s] * 0.5 * (1 - pan); out[s:e, 1] += y[:e - s] * 0.5 * pan
+            s = int(t0 * SR)
+            if 0 <= s < n:                   # sub bass
+                L = min(n - s, int(2 * unit * SR)); tt = np.arange(L) / SR
+                sub = np.sin(2 * np.pi * f0 / 2 * ch[0] * tt) * np.minimum(1, tt / 0.4) * np.minimum(1, (2 * unit - tt) / 0.6)
+                out[s:s + L] += (sub * 0.55)[:, None]
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--words", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--count", type=int, default=108); ap.add_argument("--lead", type=float, default=14.0)
     ap.add_argument("--gap", type=float, default=0.9); ap.add_argument("--f0", type=float, default=110.0)
     ap.add_argument("--music", type=float, default=1.0, help="0 disables pad + bansuri")
+    ap.add_argument("--style", default="classic", choices=["classic", "modern"])
     a = ap.parse_args()
 
     om = sung_om(a.f0, 2.5)
@@ -186,6 +243,10 @@ def main():
         fade = np.minimum(1, np.arange(n) / (SR * 5))[:, None]
         mix += reverb(pad(n, a.f0, unit_len / SR), 3.5, 0.45, 3) * 0.055 * a.music * fade
         mix += reverb(bansuri(n, a.f0, 2 * unit_len / SR), 3.0, 0.5, 4) * 0.05 * a.music
+        if a.style == "modern":
+            bed = modern_bed(n, a.f0, unit_len / SR, a.lead)
+            bed = bed / (np.abs(bed).max() + 1e-9)
+            mix += reverb(bed, 1.8, 0.22, 5) * 0.16 * a.music
     for at in (1.0, (lead + a.count * unit_len) / SR + 0.6):
         b = bowl(); s = int(at * SR); e = min(n, s + len(b)); mix[s:e] += np.stack([b, b], 1)[:e - s] * 0.35
     mix[-int(6 * SR):] *= np.linspace(1, 0, int(6 * SR))[:, None]

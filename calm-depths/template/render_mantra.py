@@ -220,6 +220,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--still", type=float, nargs="*", help="only write PNG stills at these times")
     ap.add_argument("--crf", type=int, default=21)
+    ap.add_argument("--style", default="classic", choices=["classic", "modern"])
     a = ap.parse_args()
     cfg = DAYS[a.day]
     tm = json.load(open(a.timing))
@@ -231,11 +232,43 @@ def main():
     cache = {}; ccache = {}
     wo = tm.get("om_len", 2.5) - 0.12
 
+    bg_rgb = np.asarray(bg.convert("RGB"), np.float32)
+    ly, lx = np.mgrid[0:108, 0:192].astype(np.float32)
+    blobs = [((1.00, 0.62, 0.38), 0.07, 0.11, 0.0, 70), ((0.95, 0.75, 0.45), 0.05, 0.08, 2.0, 60),
+             ((0.85, 0.45, 0.30), 0.04, 0.06, 4.1, 80)]
+    def light(t):
+        m = np.zeros((108, 192, 3), np.float32)
+        for col, fx, fy, ph, rad in blobs:
+            bx = 96 + 70 * math.sin(fx * t + ph); by = 54 + 35 * math.sin(fy * t + ph * 1.7)
+            w = np.exp(-((lx - bx) ** 2 + (ly - by) ** 2) / (2 * (rad / 2) ** 2))
+            m += w[..., None] * np.array(col, np.float32) * 0.28
+        # slow diagonal beam
+        pos = 0.5 + 0.35 * math.sin(t * 0.045)
+        band = np.exp(-(((lx / 192) * 0.8 + (ly / 108) * 0.6 - pos - 0.2) ** 2) / 0.006) * 0.12
+        m += band[..., None] * np.array((1.0, 0.8, 0.55), np.float32)
+        img = Image.fromarray(np.clip((0.82 + m) * 100, 0, 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)
+        return np.asarray(img, np.float32) / 100
+    drng = np.random.default_rng(5); ND = 90
+    dx0 = drng.uniform(0, W, ND); dy0 = drng.uniform(0, H, ND); dsp = drng.uniform(6, 22, ND)
+    dph = drng.uniform(0, 6.28, ND); drd = drng.uniform(1.2, 3.4, ND)
+    def dust(t):
+        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dd = ImageDraw.Draw(L)
+        for i in range(ND):
+            y = (dy0[i] - t * dsp[i]) % (H + 40) - 20; x = dx0[i] + 18 * math.sin(t * 0.25 + dph[i])
+            al = int(60 + 110 * (0.5 + 0.5 * math.sin(t * 0.9 + dph[i] * 3)))
+            if 1070 < x < 1860 and 95 < y < 1000: continue
+            r = drd[i]; dd.ellipse((x - r, y - r, x + r, y + r), fill=GOLD + (al,))
+        return L
+
     def frame(t):
         n = sum(1 for s in starts if s <= t + 0.05)
         last = max([s for s in starts if s <= t + 0.05], default=-99)
         pulse = math.exp(-max(0.0, t - last) / 1.6) if last > -1 else 0.0
-        fr = bg.copy()
+        if a.style == "modern":
+            fr = Image.fromarray(np.clip(bg_rgb * light(t), 0, 255).astype(np.uint8)).convert("RGBA")
+            fr.alpha_composite(dust(t))
+        else:
+            fr = bg.copy()
         g = glow.copy(); g[..., 3] *= 0.22 + 0.38 * pulse
         gi = Image.fromarray(g.astype(np.uint8), "RGBA")
         fr.alpha_composite(gi, (CX - gi.width // 2, CY - gi.height // 2))
