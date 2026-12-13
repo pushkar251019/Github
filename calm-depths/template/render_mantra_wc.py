@@ -20,7 +20,23 @@ DAYS = {"sunday": dict(
     words=[("ॐ", "Om"), ("सूर्याय", "Sūryāya"), ("नमः", "Namaḥ")],
     day="SUNDAY · RAVIVAR", deity="Surya Dev · the Sun God",
     benefit="Traditionally chanted for vitality, confidence and clarity",
-    sun=(1470, 236))}
+    sun=(1470, 236), glow=(255, 196, 120)),
+  "monday": dict(
+    mantra="ॐ श्रां श्रीं श्रौं सः चन्द्रमसे नमः", translit="Om Shrāṁ Shrīṁ Shrauṁ Saḥ Chandramase Namaḥ",
+    meaning="Salutations to the Moon",
+    words=[("ॐ", "Om"), ("श्रां", "Shrāṁ"), ("श्रीं", "Shrīṁ"), ("श्रौं", "Shrauṁ"), ("सः", "Saḥ"),
+           ("चन्द्रमसे", "Chandramase"), ("नमः", "Namaḥ")],
+    day="MONDAY · SOMVAR", deity="Chandra Dev · the Moon God",
+    benefit="Traditionally chanted for a calm mind, emotional balance and intuition",
+    sun=(1470, 236), glow=(205, 220, 255))}
+
+def fit(name, size, text, maxw, wght=None):
+    d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    while size > 20:
+        f = font(name, size, wght)
+        if d.textlength(text, font=f) <= maxw: return f
+        size -= 2
+    return font(name, size, wght)
 
 def font(name, size, wght=None):
     f = ImageFont.truetype(F(name), size)
@@ -43,12 +59,12 @@ def static_text(cfg):
         d.text((cx, 372), "S O U N D S   ·   M I N D F U L N E S S   ·   I N N E R   C A L M",
                font=font("Montserrat-Variable.ttf", 17, 600), fill=c(WHITE), anchor="mm")
         d.text((cx, 430), "Calm Depths", font=font("CormorantGaramond-Italic-Variable.ttf", 54), fill=c(WHITE), anchor="mm")
-        d.text((cx, 540), cfg["mantra"], font=font("TiroDevanagariSanskrit-Regular.ttf", 96), fill=c(WHITE), anchor="mm")
-        d.text((cx, 640), cfg["translit"], font=font("CormorantGaramond-Variable.ttf", 50, 600), fill=c(GOLD), anchor="mm")
+        d.text((cx, 540), cfg["mantra"], font=fit("TiroDevanagariSanskrit-Regular.ttf", 96, cfg["mantra"], 780), fill=c(WHITE), anchor="mm")
+        d.text((cx, 640), cfg["translit"], font=fit("CormorantGaramond-Variable.ttf", 50, cfg["translit"], 800, 600), fill=c(GOLD), anchor="mm")
         d.text((cx, 690), "“" + cfg["meaning"] + "”", font=font("CormorantGaramond-Italic-Variable.ttf", 36), fill=c(WHITE), anchor="mm")
         d.text((cx, 790), cfg["day"], font=font("Montserrat-Variable.ttf", 24, 700), fill=c(GOLD), anchor="mm")
         d.text((cx, 832), cfg["deity"], font=font("CormorantGaramond-Variable.ttf", 36, 500), fill=c(WHITE), anchor="mm")
-        d.text((cx, 878), cfg["benefit"], font=font("CormorantGaramond-Italic-Variable.ttf", 30), fill=c(WHITE), anchor="mm")
+        d.text((cx, 878), cfg["benefit"], font=fit("CormorantGaramond-Italic-Variable.ttf", 30, cfg["benefit"], 820), fill=c(WHITE), anchor="mm")
         d.text((cx, 990), "C A L M   D E P T H S", font=font("CormorantGaramond-Variable.ttf", 30, 500), fill=c(GOLD), anchor="mm")
     return shadowed(draw, 7, 190)
 
@@ -65,10 +81,13 @@ def counter(n, fonts):
     return im
 
 def caption(cfg, phase):
-    im = Image.new("RGBA", (900, 200), (0, 0, 0, 0))
-    dv = font("TiroDevanagariSanskrit-Regular.ttf", 72); lt = font("CormorantGaramond-Italic-Variable.ttf", 40)
-    d0 = ImageDraw.Draw(im); toks = cfg["words"]; gap = 40
-    ws = [max(d0.textlength(a, font=dv), d0.textlength(b, font=lt)) for a, b in toks]
+    im = Image.new("RGBA", (1000, 200), (0, 0, 0, 0)); d0 = ImageDraw.Draw(im); toks = cfg["words"]
+    k = 1.0
+    while True:                                  # shrink long mantras to fit under the counter area
+        dv = font("TiroDevanagariSanskrit-Regular.ttf", int(72 * k)); lt = font("CormorantGaramond-Italic-Variable.ttf", int(40 * k))
+        gap = int(40 * k); ws = [max(d0.textlength(a, font=dv), d0.textlength(b, font=lt)) for a, b in toks]
+        if sum(ws) + gap * (len(ws) - 1) <= 900 or k < 0.4: break
+        k -= 0.05
     def draw(d, o, glow=False):
         x = 60
         for i, ((a, b), w) in enumerate(zip(toks, ws)):
@@ -108,7 +127,7 @@ def main():
         M = np.float32([[z, 0, sx * (1 - z)], [0, z, sy * (1 - z)]])
         img = cv2.warpAffine(base, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         g = np.exp(-((xx - sx) ** 2 + (yy - sy) ** 2) / (2 * 150 ** 2)) * (0.10 + 0.22 * pulse)
-        img = img + g[..., None] * np.array(SUN, np.float32)
+        img = img + g[..., None] * np.array(cfg.get("glow", SUN), np.float32)
         img = img * (1 - txt_a[..., 3:]) + txt_a[..., :3] * 255 * txt_a[..., 3:]
         fr = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
         if n not in cc: cc.clear(); cc[n] = counter(n, fonts)

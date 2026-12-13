@@ -13,7 +13,9 @@ W, H = 1280, 720
 INK = (34, 30, 24); RED = (200, 40, 30); CREAM = (250, 243, 230); YEL = (246, 196, 20)
 
 DAYS = {"sunday": dict(deva="सूर्य मंत्र", latin="OM SURYAYA NAMAH", pill="SUNDAY  ·  108 CHANTS",
-                       disc=(222, 70, 30), disc2=(245, 150, 40))}
+                       disc=(222, 70, 30), disc2=(245, 150, 40)),
+        "monday": dict(deva="चन्द्र बीज मंत्र", latin="CHANDRA BEEJ MANTRA", pill="MONDAY  ·  108 CHANTS",
+                       disc=(150, 170, 200), disc2=(238, 240, 245), accent=(40, 62, 120), rays=False)}
 
 def noise(shape, scale, seed, blur):
     rng = np.random.default_rng(seed)
@@ -50,6 +52,7 @@ def main():
                (cx + L * math.cos(ang), cy + L * math.sin(ang)),
                (cx + r0 * math.cos(ang + hw), cy + r0 * math.sin(ang + hw))]
         d.polygon(pts, fill=int(255 * rng.uniform(0.55, 0.9)))
+    if not cfg.get('rays', True): rays = Image.new('L', (W, H), 0)
     rm = np.asarray(rays.filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255
     rm *= np.clip(noise((H, W), 6, 4, 2) * 1.6, 0, 1)            # dry-brush breakup
     img.alpha_composite(ink_layer(rm, INK, 0.9))
@@ -73,7 +76,7 @@ def main():
         an = -math.pi / 2 + 2 * math.pi * i / 108; R = 330
         x, y = cx + R * math.cos(an), cy + R * math.sin(an)
         d.ellipse((x - 4.5, y - 4.5, x + 4.5, y + 4.5), fill=INK + (210,))
-    x, y = cx, cy - 330; d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=RED + (255,))
+    x, y = cx, cy - 330; d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=cfg.get('accent', RED) + (255,))
     # red ribbon strokes
     rib = Image.new("L", (W, H), 0); d2 = ImageDraw.Draw(rib)
     for k, (y0, amp, ph) in enumerate([(600, 40, 0.0), (630, 30, 1.3)]):
@@ -85,7 +88,7 @@ def main():
             wdt = int(3 + 9 * math.sin(math.pi * j / len(pts)) * (1 - 0.4 * k))
             d2.line([pts[j], pts[j + 1]], fill=220, width=int(wdt*1.4))
     rb = np.asarray(rib.filter(ImageFilter.GaussianBlur(1.5)), np.float32) / 255 * np.clip(noise((H, W), 7, 8, 2) * 1.7, 0, 1)
-    img.alpha_composite(ink_layer(rb, RED, 0.85))
+    img.alpha_composite(ink_layer(rb, cfg.get('accent', RED), 0.85))
     # ---- text stack (right) ----
     d = ImageDraw.Draw(img); tx = 950
     mont = ImageFont.truetype(F("Montserrat-Variable.ttf"), 17)
@@ -100,7 +103,9 @@ def main():
     deva = ImageFont.truetype(F("Mukta-ExtraBold.ttf"), 118)
     d.text((tx, 285), cfg["deva"], font=deva, fill=INK, anchor="mm")
     # yellow brush band
-    lat = ImageFont.truetype(F("Mukta-ExtraBold.ttf"), 54)
+    ls = 54
+    while ImageDraw.Draw(img).textlength(cfg["latin"], font=ImageFont.truetype(F("Mukta-ExtraBold.ttf"), ls)) > 470: ls -= 2
+    lat = ImageFont.truetype(F("Mukta-ExtraBold.ttf"), ls)
     lw = d.textlength(cfg["latin"], font=lat)
     band = Image.new("L", (W, H), 0); db = ImageDraw.Draw(band)
     x0, x1, y0, y1 = tx - lw / 2 - 50, tx + lw / 2 + 50, 372, 452
@@ -119,8 +124,8 @@ def main():
     d.text((tx, 522), cfg["pill"], font=pf, fill=INK, anchor="mm")
     # divider with small sun
     d.line((tx - 240, 600, tx - 40, 600), fill=INK, width=2); d.line((tx + 40, 600, tx + 240, 600), fill=INK, width=2)
-    d.ellipse((tx - 16, 584, tx + 16, 616), fill=RED)
-    for i in range(12):
+    d.ellipse((tx - 16, 584, tx + 16, 616), fill=cfg.get('accent', RED))
+    for i in (range(12) if cfg.get('rays', True) else []):
         an = 2 * math.pi * i / 12
         d.line((tx + 21 * math.cos(an), 600 + 21 * math.sin(an), tx + 29 * math.cos(an), 600 + 29 * math.sin(an)), fill=INK, width=3)
     img.convert("RGB").save(a.out, quality=92)
