@@ -2,7 +2,7 @@
 """Loop a short reference chant clip (e.g. made in Gemini) to an exact count.
 Alternates the given chant cycles, keeps the clip's intro, and reprises it as the outro.
 Writes <out>.wav and <out>_timing.json (starts/om_len/duration) for render_mantra.py.
-  python3 template/loop_chant.py ref.wav out.wav --intro 4.10 --cycles 4.10:7.02 7.02:10.03 --count 108 --words-at 0.9
+  python3 template/loop_chant.py ref.wav out.wav --intro 4.10 --cycles 4.10:7.02:0.15 7.02:10.03:0.35  (start:end[:extra_pause]) --count 108 --words-at 0.9
 """
 import argparse, json, os, subprocess
 import numpy as np, soundfile as sf
@@ -16,7 +16,15 @@ ap.add_argument("--xf", type=float, default=0.02)
 a = ap.parse_args()
 x, sr = sf.read(a.ref, dtype="float32")
 if x.ndim == 1: x = np.stack([x, x], 1)
-cyc = [x[int(float(s) * sr):int(float(e) * sr)] for s, e in (c.split(":") for c in a.cycles)]
+def cut(c):
+    p = c.split(":"); s, e = float(p[0]), float(p[1]); pad = float(p[2]) if len(p) > 2 else 0.0
+    seg = x[int(s * sr):int(e * sr)].copy()
+    if pad > 0:                                  # extra breath: fade the tail, then quiet room tone
+        f = int(0.06 * sr); seg[-f:] *= np.linspace(1, 0.15, f)[:, None]
+        tone = seg[-f:].mean() * 0 + np.random.default_rng(0).normal(0, 1e-4, (int(pad * sr), 2)).astype(np.float32)
+        seg = np.concatenate([seg, tone])
+    return seg
+cyc = [cut(c) for c in a.cycles]
 xf = int(a.xf * sr); ramp = np.sin(np.linspace(0, np.pi / 2, xf))[:, None] ** 2
 def append(buf, seg):
     if not len(buf): return seg.copy()
