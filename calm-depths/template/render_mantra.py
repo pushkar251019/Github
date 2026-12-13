@@ -25,7 +25,7 @@ SAFFRON = (240, 128, 40)
 DAYS = {
     "sunday": dict(
         day="SUNDAY", local="Ravivar", series="Day 1 of 7  ·  Weekly Mantra Series",
-        deity="Surya Dev", deity_sub="The Sun God", mantra="ॐ सूर्याय नमः",
+        deity="Surya Dev", deity_sub="The Sun God", mantra="ॐ सूर्याय नमः", words=[("ॐ", "Om"), ("सूर्याय", "Sūryāya"), ("नमः", "Namaḥ")],
         translit="Om Sūryāya Namaḥ", meaning="“Salutations to the Sun”",
         facts=[("Colour", "Red & Saffron"), ("Best time", "Sunrise"), ("Element", "Fire")],
         benefits=["Vitality and inner energy", "Confidence and clarity",
@@ -100,7 +100,7 @@ def background(cfg):
     bg.alpha_composite(Image.fromarray(a), (W - 230 - 46, H - wm.height - 40))
     return bg
 
-CX, CY = 640, 540
+CX, CY = 640, 505
 
 def mandala(R=330, ss=2):
     S = 2 * R * ss + 8; c = S / 2
@@ -166,7 +166,7 @@ def disc_and_beads(n, starts_len, fonts, ss=2):
         d.ellipse((C - k, C - k, C + k, C + k), fill=col + (255,))
     d.ellipse((C - R * ss, C - R * ss, C + R * ss, C + R * ss), outline=SAND + (230,), width=3 * ss)
     # beads: meru at top, 108 beads clockwise
-    Rb = 420; total = 109
+    Rb = 405; total = 109
     for i in range(total):
         a = -math.pi / 2 + 2 * math.pi * i / total
         x, y = C + Rb * ss * math.cos(a), C + Rb * ss * math.sin(a)
@@ -191,6 +191,27 @@ def disc_and_beads(n, starts_len, fonts, ss=2):
     d.text((c, c + 56), "of 108", font=small, fill=(70, 30, 12), anchor="mm")
     return im
 
+def caption(cfg, phase):
+    """Karaoke line under the mandala. phase: 0 idle, 1 'Om' lit, 2 rest lit."""
+    im = Image.new("RGBA", (1200, 150), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    dv = ImageFont.truetype(F("TiroDevanagariSanskrit-Regular.ttf"), 54)
+    lt = ImageFont.truetype(F("CormorantGaramond-Italic-Variable.ttf"), 34)
+    toks = cfg["words"]; gap = 34
+    ws = [max(d.textlength(a, font=dv), d.textlength(b, font=lt)) for a, b in toks]
+    x = (1200 - sum(ws) - gap * (len(ws) - 1)) / 2
+    for i, ((a, b), w) in enumerate(zip(toks, ws)):
+        lit = (phase == 1 and i == 0) or (phase == 2 and i > 0)
+        col = GOLD if lit else (150, 112, 80)
+        cx = x + w / 2
+        if lit:
+            g = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            ImageDraw.Draw(g).text((cx, 48), a, font=dv, fill=SAFFRON + (200,), anchor="mm")
+            im.alpha_composite(g.filter(ImageFilter.GaussianBlur(9)))
+        d.text((cx, 48), a, font=dv, fill=col, anchor="mm")
+        d.text((cx, 112), b, font=lt, fill=SAND if lit else (150, 112, 80), anchor="mm")
+        x += w + gap
+    return im
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--day", default="sunday")
@@ -207,7 +228,8 @@ def main():
     md = mandala()
     glow = glow_layer()
     fonts = (font("Montserrat-Variable.ttf", 92, 700), font("Montserrat-Variable.ttf", 24, 600))
-    cache = {}
+    cache = {}; ccache = {}
+    wo = tm.get("om_len", 2.5) - 0.12
 
     def frame(t):
         n = sum(1 for s in starts if s <= t + 0.05)
@@ -223,6 +245,10 @@ def main():
             cache.clear(); cache[n] = disc_and_beads(n, len(starts), fonts)
         db = cache[n]
         fr.alpha_composite(db, (CX - db.width // 2, CY - db.height // 2))
+        dt = t - last
+        phase = 1 if 0 <= dt < wo else (2 if wo <= dt < wo + 2.3 else 0)
+        if phase not in ccache: ccache[phase] = caption(cfg, phase)
+        fr.alpha_composite(ccache[phase], (CX - 600, 925))
         out = np.asarray(fr.convert("RGB"), np.float32)
         fade = min(1.0, t / 2.0, max(0.0, (dur - t) / 3.0))
         if fade < 1: out *= fade

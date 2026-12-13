@@ -101,11 +101,61 @@ def bowl(dur=9.0, f=196.0):
     return (y * np.minimum(1, t / 0.01) / 2.2).astype(np.float32)
 
 
+def pad(n, f0=110.0, unit=5.42, lead=14.0):
+    """Warm sustained chords (Sa-Pa drone family) that slowly crossfade."""
+    t = np.arange(n) / SR
+    chords = [[1, 1.5, 2, 2.5], [0.75 * 2 / 2, 1.125 * 2 / 2, 1.5, 2], [1, 1.5, 2, 3], [0.889, 1.333, 1.778, 2.222]]
+    seg = unit * 4; out = np.zeros(n, np.float32)
+    for ci in range(int(n / SR / seg) + 2):
+        st = ci * seg - 3; en = st + seg + 6
+        m = (t >= st) & (t < en)
+        if not m.any(): continue
+        tt = t[m]; env = np.clip((tt - st) / 3, 0, 1) * np.clip((en - tt) / 3, 0, 1)
+        y = np.zeros(m.sum(), np.float32)
+        for r in chords[ci % len(chords)]:
+            f = f0 * r
+            for det in (-0.15, 0.0, 0.15):
+                ph = 2 * np.pi * (f + det) * tt
+                y += (np.sin(ph) + 0.25 * np.sin(2 * ph) + 0.08 * np.sin(3 * ph)).astype(np.float32)
+        out[m] += y * env
+    out *= (0.8 + 0.2 * np.sin(2 * np.pi * t / 11.0)).astype(np.float32)
+    out /= np.abs(out).max() + 1e-9
+    return np.stack([out, np.roll(out, int(0.011 * SR))], 1)
+
+
+def flute_note(f, dur):
+    t = np.arange(int(dur * SR)) / SR
+    vib = 1 + 0.004 * np.sin(2 * np.pi * 5.2 * t) * np.clip((t - 0.3) / 0.4, 0, 1)
+    ph = 2 * np.pi * f * np.cumsum(vib) / SR
+    y = np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.05 * np.sin(3 * ph)
+    br = ss.lfilter(*ss.butter(2, [f * 0.8 / (SR / 2), min(0.99, f * 3 / (SR / 2))], 'band'), rng.standard_normal(len(t)))
+    y = y + 0.25 * br / (np.abs(br).max() + 1e-9)
+    env = np.minimum(1, t / 0.12) * np.minimum(1, (dur - t) / 0.5)
+    return (y * env).astype(np.float32)
+
+
+def bansuri(n, f0=110.0, every=10.8, lead=4.0):
+    """Sparse bansuri-like phrases in Bhupali (Sa Re Ga Pa Dha)."""
+    sc = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2]
+    phrases = [[(2, 1.2), (3, 0.9), (4, 2.4)], [(4, 0.8), (3, 0.8), (2, 1.0), (0, 2.6)],
+               [(3, 1.0), (4, 1.0), (5, 2.2), (4, 1.4)], [(2, 0.9), (1, 0.9), (0, 3.0)]]
+    out = np.zeros(n, np.float32); k = 0; at = lead
+    while at * SR < n:
+        s = int(at * SR)
+        for deg, d in phrases[k % len(phrases)]:
+            if s >= n: break
+            y = flute_note(f0 * 4 * sc[deg], d + 0.4); e = min(n, s + len(y))
+            out[s:e] += y[:e - s]; s += int(d * SR)
+        k += 1; at += every
+    return np.stack([out * 0.9, out], 1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--words", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--count", type=int, default=108); ap.add_argument("--lead", type=float, default=14.0)
     ap.add_argument("--gap", type=float, default=0.9); ap.add_argument("--f0", type=float, default=110.0)
+    ap.add_argument("--music", type=float, default=1.0, help="0 disables pad + bansuri")
     a = ap.parse_args()
 
     om = sung_om(a.f0, 2.5)
@@ -132,6 +182,10 @@ def main():
     air = ss.lfilter(*ss.butter(2, [80 / (SR / 2), 1200 / (SR / 2)], 'band'), rng.standard_normal((n, 2)), axis=0)
     air *= (0.75 + 0.25 * np.sin(2 * np.pi * np.arange(n) / SR / 23))[:, None]
     mix += air.astype(np.float32) * 0.012
+    if a.music > 0:
+        fade = np.minimum(1, np.arange(n) / (SR * 5))[:, None]
+        mix += reverb(pad(n, a.f0, unit_len / SR), 3.5, 0.45, 3) * 0.055 * a.music * fade
+        mix += reverb(bansuri(n, a.f0, 2 * unit_len / SR), 3.0, 0.5, 4) * 0.05 * a.music
     for at in (1.0, (lead + a.count * unit_len) / SR + 0.6):
         b = bowl(); s = int(at * SR); e = min(n, s + len(b)); mix[s:e] += np.stack([b, b], 1)[:e - s] * 0.35
     mix[-int(6 * SR):] *= np.linspace(1, 0, int(6 * SR))[:, None]
