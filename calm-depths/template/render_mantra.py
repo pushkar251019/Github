@@ -200,13 +200,13 @@ def counter_text(n):
     S = 1000; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     om = ImageFont.truetype(F("TiroDevanagariSanskrit-Regular.ttf"), 620)
     d.text((S / 2, S / 2 + 30), "ॐ", font=om, fill=GOLD + (26,), anchor="mm")
-    num = font("CormorantGaramond-Variable.ttf", 300, 600)
+    num = font("Montserrat-Variable.ttf", 230, 300)
     g = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     ImageDraw.Draw(g).text((S / 2, S / 2 - 40), str(n), font=num, fill=SAFFRON + (150,), anchor="mm")
     im.alpha_composite(g.filter(ImageFilter.GaussianBlur(22)))
     d.text((S / 2, S / 2 - 40), str(n), font=num, fill=SAND, anchor="mm")
     lab = font("Montserrat-Variable.ttf", 28, 500)
-    d.text((S / 2, S / 2 + 175), "O F   1 0 8", font=lab, fill=GOLD, anchor="mm")
+    d.text((S / 2, S / 2 + 120), "O F   1 0 8", font=lab, fill=GOLD, anchor="mm")
     return im
 
 def caption(cfg, phase):
