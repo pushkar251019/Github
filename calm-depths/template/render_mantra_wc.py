@@ -74,10 +74,10 @@ def scrim():
     a = np.clip((xx - 980) / 500, 0, 1) ** 1.4 * np.clip(1 - np.abs(yy - 640) / 560, 0, 1) ** 0.8 * 0.42
     return a[..., None]
 
-def counter(n, fonts):
+def counter(n, fonts, total=108):
     big, small = fonts; im = Image.new("RGBA", (700, 420), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.text((350, 170), str(n), font=big, fill=INK + (235,), anchor="mm")
-    d.text((350, 330), "O F   1 0 8", font=small, fill=INK + (200,), anchor="mm")
+    d.text((350, 330), "O F   " + " ".join(str(total)), font=small, fill=INK + (200,), anchor="mm")
     return im
 
 def caption(cfg, phase):
@@ -119,19 +119,29 @@ def main():
     dx0, dy0 = rng.uniform(0, W, ND), rng.uniform(0, H, ND); dsp, dph = rng.uniform(5, 16, ND), rng.uniform(0, 6.3, ND)
     cc, capc = {}, {}
 
+    # cached layers: background+text recomputed every 2 s (zoom drift is sub-pixel), glow only near the sun/moon
+    ta = txt_a[..., 3:]; T = txt_a[..., :3] * 255 * ta
+    gx0, gx1, gy0, gy1 = max(0, sx - 480), min(W, sx + 480), max(0, sy - 480), min(H, sy + 480)
+    gs = np.exp(-((xx[gy0:gy1, gx0:gx1] - sx) ** 2 + (yy[gy0:gy1, gx0:gx1] - sy) ** 2) / (2 * 150 ** 2))
+    G = gs[..., None] * np.array(cfg.get("glow", SUN), np.float32) * (1 - ta[gy0:gy1, gx0:gx1])
+    del xx, yy
+    bgc = {}
+
     def frame(t):
         n = sum(1 for s in starts if s <= t + 0.03)
         last = max([s for s in starts if s <= t + 0.03], default=-99)
         pulse = math.exp(-max(0.0, t - last) / 1.4) if last > 0 else 0.0
-        z = 1.0 + 0.06 * (t / max(dur, 1))                 # slow drift toward the sun
-        M = np.float32([[z, 0, sx * (1 - z)], [0, z, sy * (1 - z)]])
-        img = cv2.warpAffine(base, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-        g = np.exp(-((xx - sx) ** 2 + (yy - sy) ** 2) / (2 * 150 ** 2)) * (0.10 + 0.22 * pulse)
-        img = img + g[..., None] * np.array(cfg.get("glow", SUN), np.float32)
-        img = img * (1 - txt_a[..., 3:]) + txt_a[..., :3] * 255 * txt_a[..., 3:]
-        fr = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
-        if n not in cc: cc.clear(); cc[n] = counter(n, fonts)
-        fr.alpha_composite(cc[n], (330 - 350, 200))
+        zt = round(t / 2) * 2
+        if zt not in bgc:
+            z = 1.0 + 0.06 * (zt / max(dur, 1))           # slow drift toward the sun
+            M = np.float32([[z, 0, sx * (1 - z)], [0, z, sy * (1 - z)]])
+            img = cv2.warpAffine(base, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+            bgc.clear(); bgc[zt] = img * (1 - ta) + T
+        img = bgc[zt].copy()
+        img[gy0:gy1, gx0:gx1] += G * (0.10 + 0.22 * pulse)
+        fr = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+        if n not in cc: cc.clear(); cc[n] = counter(n, fonts, tm.get("total", 108))
+        fr.paste(cc[n], (330 - 350, 200), cc[n])
         dt = t - last
         if wt and len(wt) == len(cfg["words"]):
             k = max([i for i, w in enumerate(wt) if dt >= w - 0.05], default=-1)
@@ -139,15 +149,15 @@ def main():
         else:
             phase = 1 if 0 <= dt < wo else (2 if wo <= dt < wo + 2.0 else 0)
         if phase not in capc: capc[phase] = caption(cfg, phase)
-        fr.alpha_composite(capc[phase], (20, 820))
+        fr.paste(capc[phase], (20, 820), capc[phase])
         dd = ImageDraw.Draw(fr)
         for i in range(ND):
             y = (dy0[i] - t * dsp[i]) % (H + 40) - 20; x = dx0[i] + 14 * math.sin(t * 0.22 + dph[i])
             al = int(40 + 70 * (0.5 + 0.5 * math.sin(t * 0.8 + dph[i] * 3)))
-            dd.point([(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)], fill=(255, 236, 200, al))
-        out = np.asarray(fr.convert("RGB"), np.float32)
+            dd.point([(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)], fill=(255, 236, 200))
+        out = np.asarray(fr)
         fade = min(1.0, t / 1.5, max(0.0, (dur - t) / 2.5))
-        return (out * fade).astype(np.uint8)
+        return out if fade >= 1 else (out * fade).astype(np.uint8)
 
     if a.still:
         for t in a.still: Image.fromarray(frame(t)).save(f"{a.out}_t{int(t)}.png")
