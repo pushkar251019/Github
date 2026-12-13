@@ -40,6 +40,8 @@ def font(name, size, wght=None):
         except Exception: pass
     return f
 
+SHAPES = True
+
 def background(cfg):
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     cx, cy = 640, 540
@@ -63,7 +65,7 @@ def background(cfg):
     # ---- right info panel ----
     x0, x1 = 1130, 1830
     panel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(panel).rounded_rectangle((x0 - 50, 104, x1 + 20, 992), 28, fill=(25, 12, 6, 120),
+    if SHAPES: ImageDraw.Draw(panel).rounded_rectangle((x0 - 50, 104, x1 + 20, 992), 28, fill=(25, 12, 6, 120),
                                             outline=OCHRE + (90,), width=2)
     bg.alpha_composite(panel)
     mont = lambda s, w=500: font("Montserrat-Variable.ttf", s, w)
@@ -78,11 +80,13 @@ def background(cfg):
     d.text((x0, y), cfg["deity"], font=corm(54, 600), fill=SAND)
     dw = d.textlength(cfg["deity"], font=corm(54, 600))
     d.text((x0 + dw + 18, y + 18), "— " + cfg["deity_sub"], font=corm(32, 400), fill=GOLD); y += 76
-    d.line((x0, y, x1 - 40, y), fill=OCHRE + (160,), width=2); y += 26
+    if SHAPES: d.line((x0, y, x1 - 40, y), fill=OCHRE + (160,), width=2)
+    y += 26
     d.text((x0, y), cfg["mantra"], font=deva(74), fill=GOLD); y += 102
     d.text((x0, y), cfg["translit"], font=corm(42, 600), fill=SAND); y += 54
     d.text((x0, y), cfg["meaning"], font=font("CormorantGaramond-Italic-Variable.ttf", 34), fill=(220, 190, 140)); y += 60
-    d.line((x0, y, x1 - 40, y), fill=OCHRE + (160,), width=2); y += 24
+    if SHAPES: d.line((x0, y, x1 - 40, y), fill=OCHRE + (160,), width=2)
+    y += 24
     fx = x0
     for k, v in cfg["facts"]:
         d.text((fx, y), k.upper(), font=mont(17, 500), fill=OCHRE)
@@ -91,8 +95,8 @@ def background(cfg):
     y += 80
     d.text((x0, y), "TRADITIONALLY CHANTED FOR", font=mont(17, 500), fill=OCHRE); y += 34
     for b in cfg["benefits"]:
-        d.ellipse((x0 + 2, y + 13, x0 + 12, y + 23), fill=cfg["accent"])
-        d.text((x0 + 28, y), b, font=corm(34, 500), fill=SAND); y += 44
+        if SHAPES: d.ellipse((x0 + 2, y + 13, x0 + 12, y + 23), fill=cfg["accent"])
+        d.text((x0 + (28 if SHAPES else 0), y), b, font=corm(34, 500), fill=SAND); y += 44
     # watermark
     wm = Image.open(os.path.join(ROOT, "assets/brand/CalmDepths_Watermark_transparent.png")).convert("RGBA")
     s = 230 / wm.width; wm = wm.resize((230, int(wm.height * s)), Image.LANCZOS)
@@ -191,6 +195,20 @@ def disc_and_beads(n, starts_len, fonts, ss=2):
     d.text((c, c + 56), "of 108", font=small, fill=(70, 30, 12), anchor="mm")
     return im
 
+def counter_text(n):
+    """Typography-only counter: faint large Om behind a big count."""
+    S = 1000; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    om = ImageFont.truetype(F("TiroDevanagariSanskrit-Regular.ttf"), 620)
+    d.text((S / 2, S / 2 + 30), "ॐ", font=om, fill=GOLD + (26,), anchor="mm")
+    num = font("CormorantGaramond-Variable.ttf", 300, 600)
+    g = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(g).text((S / 2, S / 2 - 40), str(n), font=num, fill=SAFFRON + (150,), anchor="mm")
+    im.alpha_composite(g.filter(ImageFilter.GaussianBlur(22)))
+    d.text((S / 2, S / 2 - 40), str(n), font=num, fill=SAND, anchor="mm")
+    lab = font("Montserrat-Variable.ttf", 28, 500)
+    d.text((S / 2, S / 2 + 175), "O F   1 0 8", font=lab, fill=GOLD, anchor="mm")
+    return im
+
 def caption(cfg, phase):
     """Karaoke line under the mandala. phase: 0 idle, 1 'Om' lit, 2 rest lit."""
     im = Image.new("RGBA", (1200, 150), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -220,11 +238,14 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--still", type=float, nargs="*", help="only write PNG stills at these times")
     ap.add_argument("--crf", type=int, default=21)
+    ap.add_argument("--no-shapes", action="store_true")
     ap.add_argument("--style", default="classic", choices=["classic", "modern"])
     a = ap.parse_args()
     cfg = DAYS[a.day]
     tm = json.load(open(a.timing))
     starts = tm["starts"]; dur = tm["duration"]
+    global SHAPES
+    SHAPES = not a.no_shapes
     bg = background(cfg)
     md = mandala()
     glow = glow_layer()
@@ -272,10 +293,11 @@ def main():
         g = glow.copy(); g[..., 3] *= 0.22 + 0.38 * pulse
         gi = Image.fromarray(g.astype(np.uint8), "RGBA")
         fr.alpha_composite(gi, (CX - gi.width // 2, CY - gi.height // 2))
-        rot = md.rotate(-t * 3.0, resample=Image.BICUBIC)       # 1 rev / 120 s
-        fr.alpha_composite(rot, (CX - rot.width // 2, CY - rot.height // 2))
+        if SHAPES:
+            rot = md.rotate(-t * 3.0, resample=Image.BICUBIC)       # 1 rev / 120 s
+            fr.alpha_composite(rot, (CX - rot.width // 2, CY - rot.height // 2))
         if n not in cache:
-            cache.clear(); cache[n] = disc_and_beads(n, len(starts), fonts)
+            cache.clear(); cache[n] = disc_and_beads(n, len(starts), fonts) if SHAPES else counter_text(n)
         db = cache[n]
         fr.alpha_composite(db, (CX - db.width // 2, CY - db.height // 2))
         dt = t - last

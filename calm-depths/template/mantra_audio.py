@@ -212,30 +212,43 @@ def main():
     ap.add_argument("--count", type=int, default=108); ap.add_argument("--lead", type=float, default=14.0)
     ap.add_argument("--gap", type=float, default=0.9); ap.add_argument("--f0", type=float, default=110.0)
     ap.add_argument("--music", type=float, default=1.0, help="0 disables pad + bansuri")
+    ap.add_argument("--voice", help="pre-recorded/designed chant take (full mantra incl. Om)")
+    ap.add_argument("--om-end", type=float, default=1.35, help="seconds into --voice where the words begin")
+    ap.add_argument("--tanpura", type=float, default=1.0, help="0 removes the tanpura")
+    ap.add_argument("--voice-gain", type=float, default=1.0)
     ap.add_argument("--style", default="classic", choices=["classic", "modern"])
     a = ap.parse_args()
 
-    om = sung_om(a.f0, 2.5)
-    w1, sr = kokoro_words(a.words, "hm_omega", 0.6); w2, _ = kokoro_words(a.words, "hm_psi", 0.6)
-    w1 = trim(to_sr(w1, sr)); w2 = trim(resample_pitch(w2, sr, 0.86))
-    L = max(len(w1), len(w2)); w1 = np.pad(w1, (0, L - len(w1))); w2 = np.pad(w2, (0, L - len(w2)))
-    d = int(0.028 * SR); words = np.stack([w1 * 0.9 + np.pad(w2, (d, 0))[:L] * 0.35, w1 * 0.9 + np.pad(w2, (0, 0))[:L] * 0.45], 1)
-    words = ss.lfilter(*ss.butter(2, 70 / (SR / 2), 'high'), words, axis=0)
-    words /= np.abs(words).max()
-    om_st = np.stack([om, om], 1) * 0.85
-    ov = int(0.12 * SR)                                     # Om runs straight into the words
-    unit_len = len(om) - ov + len(words) + int(a.gap * SR)
-    unit = np.zeros((unit_len, 2), np.float32); unit[:len(om)] += om_st
-    unit[len(om) - ov: len(om) - ov + len(words)] += words
-    unit = reverb(unit, 2.4, 0.28)
-
+    if a.voice:
+        v, vsr = sf.read(a.voice, dtype="float32")
+        if v.ndim > 1: v = v.mean(1)
+        v = trim(to_sr(v, vsr), 0.004); v = ss.lfilter(*ss.butter(2, 60 / (SR / 2), 'high'), v)
+        v /= np.abs(v).max()
+        unit_len = len(v) + int(a.gap * SR)
+        unit = np.zeros((unit_len, 2), np.float32); unit[:len(v), 0] = v; unit[:len(v), 1] = v
+        unit = reverb(unit, 2.2, 0.22)
+        om = np.zeros(int((a.om_end + 0.12) * SR), np.float32)
+    else:
+        om = sung_om(a.f0, 2.5)
+        w1, sr = kokoro_words(a.words, "hm_omega", 0.6); w2, _ = kokoro_words(a.words, "hm_psi", 0.6)
+        w1 = trim(to_sr(w1, sr)); w2 = trim(resample_pitch(w2, sr, 0.86))
+        L = max(len(w1), len(w2)); w1 = np.pad(w1, (0, L - len(w1))); w2 = np.pad(w2, (0, L - len(w2)))
+        d = int(0.028 * SR); words = np.stack([w1 * 0.9 + np.pad(w2, (d, 0))[:L] * 0.35, w1 * 0.9 + np.pad(w2, (0, 0))[:L] * 0.45], 1)
+        words = ss.lfilter(*ss.butter(2, 70 / (SR / 2), 'high'), words, axis=0)
+        words /= np.abs(words).max()
+        om_st = np.stack([om, om], 1) * 0.85
+        ov = int(0.12 * SR)                                     # Om runs straight into the words
+        unit_len = len(om) - ov + len(words) + int(a.gap * SR)
+        unit = np.zeros((unit_len, 2), np.float32); unit[:len(om)] += om_st
+        unit[len(om) - ov: len(om) - ov + len(words)] += words
+        unit = reverb(unit, 2.4, 0.28)
     lead = int(a.lead * SR); tail = int(9 * SR); n = lead + a.count * unit_len + tail
     mix = np.zeros((n, 2), np.float32); starts = []
     for i in range(a.count):
         s = lead + i * unit_len; g = 1 + 0.03 * rng.standard_normal()
-        mix[s:s + unit_len] += unit * g * 0.55; starts.append(round(s / SR, 3))
+        mix[s:s + unit_len] += unit * g * 0.55 * a.voice_gain; starts.append(round(s / SR, 3))
     # drone, air, bowls
-    tp = tanpura(n, a.f0); tp /= np.abs(tp).max(); mix += reverb(tp, 3.0, 0.4, 2) * 0.16 * np.minimum(1, np.arange(n) / (SR * 4))[:, None]
+    tp = tanpura(n, a.f0) if a.tanpura > 0 else np.zeros((n, 2), np.float32); tp /= np.abs(tp).max() + 1e-9; mix += a.tanpura * reverb(tp, 3.0, 0.4, 2) * 0.16 * np.minimum(1, np.arange(n) / (SR * 4))[:, None]
     air = ss.lfilter(*ss.butter(2, [80 / (SR / 2), 1200 / (SR / 2)], 'band'), rng.standard_normal((n, 2)), axis=0)
     air *= (0.75 + 0.25 * np.sin(2 * np.pi * np.arange(n) / SR / 23))[:, None]
     mix += air.astype(np.float32) * 0.012
@@ -246,12 +259,12 @@ def main():
         if a.style == "modern":
             bed = modern_bed(n, a.f0, unit_len / SR, a.lead)
             bed = bed / (np.abs(bed).max() + 1e-9)
-            mix += reverb(bed, 1.8, 0.22, 5) * 0.16 * a.music
+            mix += reverb(bed, 1.8, 0.22, 5) * 0.10 * a.music
     for at in (1.0, (lead + a.count * unit_len) / SR + 0.6):
         b = bowl(); s = int(at * SR); e = min(n, s + len(b)); mix[s:e] += np.stack([b, b], 1)[:e - s] * 0.35
     mix[-int(6 * SR):] *= np.linspace(1, 0, int(6 * SR))[:, None]
     tmp = a.out + ".raw.wav"; sf.write(tmp, mix, SR, subtype="FLOAT")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", "loudnorm=I=-18:TP=-1.5:LRA=9", "-ar", str(SR),
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", ("loudnorm=I=-18:TP=-1.5:LRA=9" if not os.environ.get("NO_NORM") else "anull"), "-ar", str(SR),
                     "-c:a", "pcm_s24le", a.out], check=True); os.remove(tmp)
     json.dump({"starts": starts, "unit": unit_len / SR, "duration": n / SR, "om_len": len(om) / SR},
               open(os.path.splitext(a.out)[0] + "_timing.json", "w"))
