@@ -2,7 +2,7 @@
 """Loop a short reference chant clip (e.g. made in Gemini) to an exact count.
 Alternates the given chant cycles, keeps the clip's intro, and reprises it as the outro.
 Writes <out>.wav and <out>_timing.json (starts/om_len/duration) for render_mantra.py.
-  python3 template/loop_chant.py ref.wav out.wav --intro 4.10 --cycles 4.10:7.02:0.15 7.02:10.03:0.35  (start:end[:extra_pause]) --count 108 --words-at 0.9
+  python3 template/loop_chant.py ref.wav out.wav --intro 4.10 --cycles 6.98:7.10+4.105:6.98 6.98:10.03:0.25  (start:end[:extra_pause], "+" joins parts) --count 108 --words-at 0.9
 """
 import argparse, json, os, subprocess
 import numpy as np, soundfile as sf
@@ -18,16 +18,23 @@ a = ap.parse_args()
 x, sr = sf.read(a.ref, dtype="float32")
 if x.ndim == 1: x = np.stack([x, x], 1)
 xf = int(a.xf * sr); ramp = np.sin(np.linspace(0, np.pi / 2, xf))[:, None] ** 2
-def cut(c):
-    p = c.split(":"); s, e = float(p[0]), float(p[1]); pad = float(p[2]) if len(p) > 2 else 0.0
+def cut1(part):
+    p = part.split(":"); s, e = float(p[0]), float(p[1]); pad = float(p[2]) if len(p) > 2 else 0.0
     seg = x[int(s * sr):int(e * sr)].copy()
     if pad > 0:                                  # extra breath filled with the clip's own room tone
         rt = x[int(float(a.room.split(":")[0]) * sr):int(float(a.room.split(":")[1]) * sr)].copy()
         L = int(pad * sr) + 2 * xf
         tone = np.concatenate([rt] * (L // len(rt) + 1))[:L]
-        r = np.sin(np.linspace(0, np.pi / 2, xf))[:, None] ** 2
-        seg = np.concatenate([seg[:-xf], seg[-xf:] * (1 - r) + tone[:xf] * r, tone[xf:]])
+        seg = np.concatenate([seg[:-xf], seg[-xf:] * (1 - ramp) + tone[:xf] * ramp, tone[xf:]])
     return seg
+
+def cut(c):
+    """'s:e[:pad]' or several parts joined with '+' (e.g. copy the tabla stroke in front of a chant)."""
+    out = None
+    for part in c.split("+"):
+        seg = cut1(part)
+        out = seg if out is None else np.concatenate([out[:-xf], out[-xf:] * (1 - ramp) + seg[:xf] * ramp, seg[xf:]])
+    return out
 cyc = [cut(c) for c in a.cycles]
 def append(buf, seg):
     if not len(buf): return seg.copy()
