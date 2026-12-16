@@ -1,16 +1,16 @@
-Create a slow, devotional Sanskrit stotram song for Lord Shiva: "Shiva Panchakshara Nakshatramala Stotram" by Adi Shankaracharya.
+# Shiva Panchakshara Nakshatramala Stotram — Gemini script (4 parts)
+The full stotram (28 verses) is about 10 minutes, longer than one Gemini song. Generate it as 4 parts **in the same Gemini chat**, one after another, and send all 4 files. Calm Depths joins them into one seamless song and loops/extends it for the video.
 
-Sing the lyrics below exactly, in clear classical Sanskrit pronunciation. Every line ends with "नमः शिवाय (Namah Shivaya)". Sing all verses in order with the same melody, same tempo and same chords; one line every 4–5 seconds; a short breath between verses.
+## Part 1 — verses 1–7
 
-Structure:
-- 0:00–0:20 soft intro: deep drone, temple bell, conch-like low tone, bansuri. No vocals.
-- Then the verses below, in order, without skipping or adding words.
-- After every 3 verses, a soft sung "Om Namah Shivaya" once.
-- End with a slow instrumental fade-out (15–20 seconds).
-- No extra lyrics, no spoken words, no "Har Har Mahadev" shouts.
+```
+Create a slow, devotional Sanskrit stotram song for Lord Shiva: "Shiva Panchakshara Nakshatramala Stotram" by Adi Shankaracharya. This is Part 1 of 4.
 
-Voice: deep, resonant, calm male voice, devotional and unhurried.
+Structure: 0:00–0:20 soft instrumental intro (drone, temple bell, bansuri, no vocals), then the verses. End on a held drone (no fade-out) so the next part can continue.
+
+Voice: deep, resonant, calm male voice, devotional and unhurried, classical Sanskrit pronunciation.
 Music: earthy and meditative; tanpura-style drone, soft mridangam or damaru taps (no fast beats), bansuri, light temple reverb. Original melody with a classical Indian raga feel. Peaceful, sacred and powerful mood. No sudden changes, no drops, no build-ups.
+Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; one line every 4–5 seconds; a short breath between verses; no extra lyrics, no spoken words, no shouts.
 
 Lyrics:
 
@@ -48,6 +48,20 @@ Lyrics:
 सामगानजायमानशर्मणे नमः शिवाय ।
 हेमकान्तिचाकचक्यवर्मणे नमः शिवाय
 सामजासुराङ्गलब्धचर्मणे नमः शिवाय ॥ ७ ॥
+```
+
+## Part 2 — verses 8–14
+
+```
+Now create Part 2 of 4 of the same song. Keep EXACTLY the same voice, melody, key, tempo, instruments and mix as Part 1, as if it continues without a break.
+
+Structure: Start straight in with the first verse after 2 seconds of drone (no long intro). End on a held drone (no fade-out).
+
+Voice: deep, resonant, calm male voice, devotional and unhurried, classical Sanskrit pronunciation.
+Music: earthy and meditative; tanpura-style drone, soft mridangam or damaru taps (no fast beats), bansuri, light temple reverb. Original melody with a classical Indian raga feel. Peaceful, sacred and powerful mood. No sudden changes, no drops, no build-ups.
+Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; one line every 4–5 seconds; a short breath between verses; no extra lyrics, no spoken words, no shouts.
+
+Lyrics:
 
 जन्ममृत्युघोरदुःखहारिणे नमः शिवाय
 चिन्मयैकरूपदेहधारिणे नमः शिवाय ।
@@ -83,6 +97,20 @@ Lyrics:
 माकरन्दसारवर्षिभाषिणे नमः शिवाय ।
 एकबिल्वदानतोऽपि तोषिणे नमः शिवाय
 नैकजन्मपापजालशोषिणे नमः शिवाय ॥ १४ ॥
+```
+
+## Part 3 — verses 15–21
+
+```
+Now create Part 3 of 4 of the same song. Keep EXACTLY the same voice, melody, key, tempo, instruments and mix as Part 1, as if it continues without a break.
+
+Structure: Start straight in with the first verse after 2 seconds of drone (no long intro). End on a held drone (no fade-out).
+
+Voice: deep, resonant, calm male voice, devotional and unhurried, classical Sanskrit pronunciation.
+Music: earthy and meditative; tanpura-style drone, soft mridangam or damaru taps (no fast beats), bansuri, light temple reverb. Original melody with a classical Indian raga feel. Peaceful, sacred and powerful mood. No sudden changes, no drops, no build-ups.
+Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; one line every 4–5 seconds; a short breath between verses; no extra lyrics, no spoken words, no shouts.
+
+Lyrics:
 
 सर्वजीवरक्षणैकशीलिने नमः शिवाय
 पार्वतीप्रियाय भक्तपालिने नमः शिवाय ।
@@ -118,6 +146,20 @@ Lyrics:
 शर्मदाय नर्यभस्मकण्ठ ते नमः शिवाय ।
 निर्ममर्षिसेवितोपकण्ठ ते नमः शिवाय
 कुर्महे नतीर्नमद्विकुण्ठ ते नमः शिवाय ॥ २१ ॥
+```
+
+## Part 4 — verses 22–28
+
+```
+Now create Part 4 of 4 of the same song. Keep EXACTLY the same voice, melody, key, tempo, instruments and mix as Part 1, as if it continues without a break.
+
+Structure: Start straight in with the first verse after 2 seconds of drone (no long intro). After the last verse, a soft sung "Om Namah Shivaya" once, then a slow instrumental fade-out (15–20 seconds).
+
+Voice: deep, resonant, calm male voice, devotional and unhurried, classical Sanskrit pronunciation.
+Music: earthy and meditative; tanpura-style drone, soft mridangam or damaru taps (no fast beats), bansuri, light temple reverb. Original melody with a classical Indian raga feel. Peaceful, sacred and powerful mood. No sudden changes, no drops, no build-ups.
+Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; one line every 4–5 seconds; a short breath between verses; no extra lyrics, no spoken words, no shouts.
+
+Lyrics:
 
 विष्टपाधिपाय नम्रविष्णवे नमः शिवाय
 शिष्टविप्रहृद्गुहाचरिष्णवे नमः शिवाय ।
@@ -151,6 +193,7 @@ Lyrics:
 
 शिवपञ्चाक्षरमुद्रां चतुष्पदोल्लासपद्यमणिघटिताम् ।
 नक्षत्रमालिकामिह दधदुपकण्ठं नरो भवेत्सोमः ॥ २८ ॥
+```
 
 ---
 Reference (not for Gemini — keep for the YouTube description):
