@@ -1,5 +1,5 @@
 # Shiva Panchakshara Nakshatramala Stotram — Gemini script
-Gemini fits about 23 lines (~3 min) per song. **Part 1 is done** (verses 1–5 are used; its partial verse 6 is cut). Generate Parts 2–6 below **in the same Gemini chat as Part 1**, one after another, and send all 5 files. Calm Depths joins them into one seamless song (~12 min).
+Gemini fits about 23 lines (~3 min) per song. **Part 1 is done** (verses 1–5 are used; its partial verse 6 is cut). Generate Parts 2–6 below **in the same Gemini chat as Part 1**, one after another, and send all 5 files.
 
 ## Part 2 — verses 6–10
 
@@ -22,10 +22,6 @@ Lyrics:
 सामगानजायमानशर्मणे नमः शिवाय ।
 हेमकान्तिचाकचक्यवर्मणे नमः शिवाय
 सामजासुराङ्गलब्धचर्मणे नमः शिवाय ॥ ७ ॥
-
-Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; one line every 4–5 seconds; a short breath between verses; no extra lyrics, no spoken words, no shouts.
-
-Lyrics:
 
 जन्ममृत्युघोरदुःखहारिणे नमः शिवाय
 चिन्मयैकरूपदेहधारिणे नमः शिवाय ।
@@ -74,10 +70,6 @@ Lyrics:
 माकरन्दसारवर्षिभाषिणे नमः शिवाय ।
 एकबिल्वदानतोऽपि तोषिणे नमः शिवाय
 नैकजन्मपापजालशोषिणे नमः शिवाय ॥ १४ ॥
-
-Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; one line every 4–5 seconds; a short breath between verses; no extra lyrics, no spoken words, no shouts.
-
-Lyrics:
 
 सर्वजीवरक्षणैकशीलिने नमः शिवाय
 पार्वतीप्रियाय भक्तपालिने नमः शिवाय ।
@@ -139,10 +131,6 @@ Lyrics:
 शर्मदाय नर्यभस्मकण्ठ ते नमः शिवाय ।
 निर्ममर्षिसेवितोपकण्ठ ते नमः शिवाय
 कुर्महे नतीर्नमद्विकुण्ठ ते नमः शिवाय ॥ २१ ॥
-
-Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; one line every 4–5 seconds; a short breath between verses; no extra lyrics, no spoken words, no shouts.
-
-Lyrics:
 
 विष्टपाधिपाय नम्रविष्णवे नमः शिवाय
 शिष्टविप्रहृद्गुहाचरिष्णवे नमः शिवाय ।
