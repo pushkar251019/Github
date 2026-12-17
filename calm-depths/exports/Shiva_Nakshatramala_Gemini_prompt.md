@@ -1,43 +1,17 @@
-# Shiva Panchakshara Nakshatramala Stotram — Gemini script (4 parts)
-The full stotram (28 verses) is about 10 minutes, longer than one Gemini song. Generate it as 4 parts **in the same Gemini chat**, one after another, and send all 4 files. Calm Depths joins them into one seamless song and loops/extends it for the video.
+# Shiva Panchakshara Nakshatramala Stotram — Gemini script
+Gemini fits about 23 lines (~3 min) per song. **Part 1 is done** (verses 1–5 are used; its partial verse 6 is cut). Generate Parts 2–6 below **in the same Gemini chat as Part 1**, one after another, and send all 5 files. Calm Depths joins them into one seamless song (~12 min).
 
-## Part 1 — verses 1–7
+## Part 2 — verses 6–10
 
 ```
-Create a slow, devotional Sanskrit stotram song for Lord Shiva: "Shiva Panchakshara Nakshatramala Stotram" by Adi Shankaracharya. This is Part 1 of 4.
+Now create Part 2 of 6 of the same song: "Shiva Panchakshara Nakshatramala Stotram" by Adi Shankaracharya.
 
-Structure: 0:00–0:20 soft instrumental intro (drone, temple bell, bansuri, no vocals), then the verses. End on a held drone (no fade-out) so the next part can continue.
+Structure: Start straight in with the first verse after 2 seconds of drone (no long intro). After the last verse, hold the drone for 5 seconds; no fade-out.
 
-Voice: deep, resonant, calm male voice, devotional and unhurried, classical Sanskrit pronunciation.
-Music: earthy and meditative; tanpura-style drone, soft mridangam or damaru taps (no fast beats), bansuri, light temple reverb. Original melody with a classical Indian raga feel. Peaceful, sacred and powerful mood. No sudden changes, no drops, no build-ups.
-Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; one line every 4–5 seconds; a short breath between verses; no extra lyrics, no spoken words, no shouts.
+Voice and music: EXACTLY the same as Part 1 — same voice (or choir), melody, key, tempo, instruments and mix, as if the song continues without a break.
+Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; same pace as Part 1 (one line about every 8 seconds); a short breath between verses; no extra lyrics, no spoken words, no shouts.
 
 Lyrics:
-
-श्रीमदात्मने गुणैकसिन्धवे नमः शिवाय
-धामलेशधूतकोकबन्धवे नमः शिवाय ।
-नामशेषितानमद्भवान्धवे नमः शिवाय
-पामरेतरप्रधानबन्धवे नमः शिवाय ॥ १ ॥
-
-कालभीतविप्रबालपाल ते नमः शिवाय
-शूलभिन्नदुष्टदक्षफाल ते नमः शिवाय ।
-मूलकारणाय कालकाल ते नमः शिवाय
-पालयाधुना दयालवाल ते नमः शिवाय ॥ २ ॥
-
-इष्टवस्तुमुख्यदानहेतवे नमः शिवाय
-दुष्टदैत्यवंशधूमकेतवे नमः शिवाय ।
-सृष्टिरक्षणाय धर्मसेतवे नमः शिवाय
-अष्टमूर्तये वृषेन्द्रकेतवे नमः शिवाय ॥ ३ ॥
-
-आपदद्रिभेदटङ्कहस्त ते नमः शिवाय
-पापहारिदिव्यसिन्धुमस्त ते नमः शिवाय ।
-पापदारिणे लसन्नमस्तते नमः शिवाय
-शापदोषखण्डनप्रशस्त ते नमः शिवाय ॥ ४ ॥
-
-व्योमकेश दिव्यभव्यरूप ते नमः शिवाय
-हेममेदिनीधरेन्द्रचाप ते नमः शिवाय ।
-नाममात्रदग्धसर्वपाप ते नमः शिवाय
-कामनैकतानहृद्दुराप ते नमः शिवाय ॥ ५ ॥
 
 ब्रह्ममस्तकावलीनिबद्ध ते नमः शिवाय
 जिह्मगेन्द्रकुण्डलप्रसिद्ध ते नमः शिवाय ।
@@ -48,17 +22,7 @@ Lyrics:
 सामगानजायमानशर्मणे नमः शिवाय ।
 हेमकान्तिचाकचक्यवर्मणे नमः शिवाय
 सामजासुराङ्गलब्धचर्मणे नमः शिवाय ॥ ७ ॥
-```
 
-## Part 2 — verses 8–14
-
-```
-Now create Part 2 of 4 of the same song. Keep EXACTLY the same voice, melody, key, tempo, instruments and mix as Part 1, as if it continues without a break.
-
-Structure: Start straight in with the first verse after 2 seconds of drone (no long intro). End on a held drone (no fade-out).
-
-Voice: deep, resonant, calm male voice, devotional and unhurried, classical Sanskrit pronunciation.
-Music: earthy and meditative; tanpura-style drone, soft mridangam or damaru taps (no fast beats), bansuri, light temple reverb. Original melody with a classical Indian raga feel. Peaceful, sacred and powerful mood. No sudden changes, no drops, no build-ups.
 Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; one line every 4–5 seconds; a short breath between verses; no extra lyrics, no spoken words, no shouts.
 
 Lyrics:
@@ -77,6 +41,19 @@ Lyrics:
 अक्षरात्मने नमद्बिडौजसे नमः शिवाय ।
 दीक्षितप्रकाशितात्मतेजसे नमः शिवाय
 उक्षराजवाह ते सतां गते नमः शिवाय ॥ १० ॥
+```
+
+## Part 3 — verses 11–15
+
+```
+Now create Part 3 of 6 of the same song: "Shiva Panchakshara Nakshatramala Stotram" by Adi Shankaracharya.
+
+Structure: Start straight in with the first verse after 2 seconds of drone (no long intro). After the last verse, hold the drone for 5 seconds; no fade-out.
+
+Voice and music: EXACTLY the same as Part 1 — same voice (or choir), melody, key, tempo, instruments and mix, as if the song continues without a break.
+Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; same pace as Part 1 (one line about every 8 seconds); a short breath between verses; no extra lyrics, no spoken words, no shouts.
+
+Lyrics:
 
 राजताचलेन्द्रसानुवासिने नमः शिवाय
 राजमाननित्यमन्दहासिने नमः शिवाय ।
@@ -97,17 +74,7 @@ Lyrics:
 माकरन्दसारवर्षिभाषिणे नमः शिवाय ।
 एकबिल्वदानतोऽपि तोषिणे नमः शिवाय
 नैकजन्मपापजालशोषिणे नमः शिवाय ॥ १४ ॥
-```
 
-## Part 3 — verses 15–21
-
-```
-Now create Part 3 of 4 of the same song. Keep EXACTLY the same voice, melody, key, tempo, instruments and mix as Part 1, as if it continues without a break.
-
-Structure: Start straight in with the first verse after 2 seconds of drone (no long intro). End on a held drone (no fade-out).
-
-Voice: deep, resonant, calm male voice, devotional and unhurried, classical Sanskrit pronunciation.
-Music: earthy and meditative; tanpura-style drone, soft mridangam or damaru taps (no fast beats), bansuri, light temple reverb. Original melody with a classical Indian raga feel. Peaceful, sacred and powerful mood. No sudden changes, no drops, no build-ups.
 Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; one line every 4–5 seconds; a short breath between verses; no extra lyrics, no spoken words, no shouts.
 
 Lyrics:
@@ -116,6 +83,19 @@ Lyrics:
 पार्वतीप्रियाय भक्तपालिने नमः शिवाय ।
 दुर्विदग्धदैत्यसैन्यदारिणे नमः शिवाय
 शर्वरीशधारिणे कपालिने नमः शिवाय ॥ १५ ॥
+```
+
+## Part 4 — verses 16–20
+
+```
+Now create Part 4 of 6 of the same song: "Shiva Panchakshara Nakshatramala Stotram" by Adi Shankaracharya.
+
+Structure: Start straight in with the first verse after 2 seconds of drone (no long intro). After the last verse, hold the drone for 5 seconds; no fade-out.
+
+Voice and music: EXACTLY the same as Part 1 — same voice (or choir), melody, key, tempo, instruments and mix, as if the song continues without a break.
+Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; same pace as Part 1 (one line about every 8 seconds); a short breath between verses; no extra lyrics, no spoken words, no shouts.
+
+Lyrics:
 
 पाहि मामुमामनोज्ञदेह ते नमः शिवाय
 देहि मे वरं सिताद्रिगेह ते नमः शिवाय ।
@@ -141,22 +121,25 @@ Lyrics:
 संकटाब्धितीर्णकिंकराय ते नमः शिवाय ।
 पङ्कभीषिताभयंकराय ते नमः शिवाय
 पङ्कजाननाय शंकराय ते नमः शिवाय ॥ २० ॥
+```
+
+## Part 5 — verses 21–25
+
+```
+Now create Part 5 of 6 of the same song: "Shiva Panchakshara Nakshatramala Stotram" by Adi Shankaracharya.
+
+Structure: Start straight in with the first verse after 2 seconds of drone (no long intro). After the last verse, hold the drone for 5 seconds; no fade-out.
+
+Voice and music: EXACTLY the same as Part 1 — same voice (or choir), melody, key, tempo, instruments and mix, as if the song continues without a break.
+Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; same pace as Part 1 (one line about every 8 seconds); a short breath between verses; no extra lyrics, no spoken words, no shouts.
+
+Lyrics:
 
 कर्मपाशनाश नीलकण्ठ ते नमः शिवाय
 शर्मदाय नर्यभस्मकण्ठ ते नमः शिवाय ।
 निर्ममर्षिसेवितोपकण्ठ ते नमः शिवाय
 कुर्महे नतीर्नमद्विकुण्ठ ते नमः शिवाय ॥ २१ ॥
-```
 
-## Part 4 — verses 22–28
-
-```
-Now create Part 4 of 4 of the same song. Keep EXACTLY the same voice, melody, key, tempo, instruments and mix as Part 1, as if it continues without a break.
-
-Structure: Start straight in with the first verse after 2 seconds of drone (no long intro). After the last verse, a soft sung "Om Namah Shivaya" once, then a slow instrumental fade-out (15–20 seconds).
-
-Voice: deep, resonant, calm male voice, devotional and unhurried, classical Sanskrit pronunciation.
-Music: earthy and meditative; tanpura-style drone, soft mridangam or damaru taps (no fast beats), bansuri, light temple reverb. Original melody with a classical Indian raga feel. Peaceful, sacred and powerful mood. No sudden changes, no drops, no build-ups.
 Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; one line every 4–5 seconds; a short breath between verses; no extra lyrics, no spoken words, no shouts.
 
 Lyrics:
@@ -180,6 +163,19 @@ Lyrics:
 शक्तिकल्पितप्रपञ्चभागिने नमः शिवाय ।
 भक्तसंकटापहारयोगिने नमः शिवाय
 युक्तसन्मनःसरोजयोगिने नमः शिवाय ॥ २५ ॥
+```
+
+## Part 6 — verses 26–28
+
+```
+Now create Part 6 of 6 of the same song: "Shiva Panchakshara Nakshatramala Stotram" by Adi Shankaracharya.
+
+Structure: Start straight in with the first verse after 2 seconds of drone (no long intro). After the last verse, a soft sung "Om Namah Shivaya" once, then a slow instrumental fade-out (15–20 seconds).
+
+Voice and music: EXACTLY the same as Part 1 — same voice (or choir), melody, key, tempo, instruments and mix, as if the song continues without a break.
+Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; same pace as Part 1 (one line about every 8 seconds); a short breath between verses; no extra lyrics, no spoken words, no shouts.
+
+Lyrics:
 
 अन्तकान्तकाय पापहारिणे नमः शिवाय
 शान्तमायदन्तिचर्मधारिणे नमः शिवाय ।
