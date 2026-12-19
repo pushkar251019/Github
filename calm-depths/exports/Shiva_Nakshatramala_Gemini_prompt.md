@@ -1,5 +1,5 @@
 # Shiva Panchakshara Nakshatramala Stotram — Gemini script
-Gemini fits about 23 lines (~3 min) per song. **Part 1 is done** (verses 1–5 are used; its partial verse 6 is cut). Generate Parts 2–6 below **in the same Gemini chat as Part 1**, one after another, and send all 5 files.
+Gemini fits about 23 lines (~3 min) per song. **Parts 1 and 2 are done** (verses 1–10). Generate Parts 2–6 below **in the same Gemini chat as Part 1**, one after another, and send all 5 files.
 
 ## Part 2 — verses 6–10
 
@@ -10,6 +10,7 @@ Structure: Start straight in with the first verse after 2 seconds of drone (no l
 
 Voice and music: EXACTLY the same as Part 1 — same voice (or choir), melody, key, tempo, instruments and mix, as if the song continues without a break.
 Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; same pace as Part 1 (one line about every 8 seconds); a short breath between verses; no extra lyrics, no spoken words, no shouts.
+Musical key: D# minor (E-flat minor). Tempo: 80 BPM.
 
 Lyrics:
 
@@ -48,6 +49,7 @@ Structure: Start straight in with the first verse after 2 seconds of drone (no l
 
 Voice and music: EXACTLY the same as Part 1 — same voice (or choir), melody, key, tempo, instruments and mix, as if the song continues without a break.
 Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; same pace as Part 1 (one line about every 8 seconds); a short breath between verses; no extra lyrics, no spoken words, no shouts.
+Musical key: D# minor (E-flat minor). Tempo: 80 BPM.
 
 Lyrics:
 
@@ -86,6 +88,7 @@ Structure: Start straight in with the first verse after 2 seconds of drone (no l
 
 Voice and music: EXACTLY the same as Part 1 — same voice (or choir), melody, key, tempo, instruments and mix, as if the song continues without a break.
 Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; same pace as Part 1 (one line about every 8 seconds); a short breath between verses; no extra lyrics, no spoken words, no shouts.
+Musical key: D# minor (E-flat minor). Tempo: 80 BPM.
 
 Lyrics:
 
@@ -124,6 +127,7 @@ Structure: Start straight in with the first verse after 2 seconds of drone (no l
 
 Voice and music: EXACTLY the same as Part 1 — same voice (or choir), melody, key, tempo, instruments and mix, as if the song continues without a break.
 Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; same pace as Part 1 (one line about every 8 seconds); a short breath between verses; no extra lyrics, no spoken words, no shouts.
+Musical key: D# minor (E-flat minor). Tempo: 80 BPM.
 
 Lyrics:
 
@@ -162,6 +166,7 @@ Structure: Start straight in with the first verse after 2 seconds of drone (no l
 
 Voice and music: EXACTLY the same as Part 1 — same voice (or choir), melody, key, tempo, instruments and mix, as if the song continues without a break.
 Rules: sing the lyrics exactly, in order, every line ending "नमः शिवाय (Namah Shivaya)"; same pace as Part 1 (one line about every 8 seconds); a short breath between verses; no extra lyrics, no spoken words, no shouts.
+Musical key: D# minor (E-flat minor). Tempo: 80 BPM.
 
 Lyrics:
 
