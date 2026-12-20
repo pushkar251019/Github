@@ -10,8 +10,7 @@ Shiva Panchakshara Nakshatramala Stotram Part 2 | Verses 6–10 with English Mea
 
 Part 2 of 6: verses 6–10, sung slowly, with each line lit as it is sung and the English meaning of every verse on screen.
 
-00:00 Intro
-0:08 Verse 6
+00:00 Verse 6
 0:38 Verse 7
 1:07 Verse 8
 1:42 Verse 9
