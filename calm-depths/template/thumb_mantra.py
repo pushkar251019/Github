@@ -23,6 +23,8 @@ DAYS = {"sunday": dict(deva="सूर्य मंत्र", latin="OM SURYAYA
         "shiva2": dict(deva="शिव नक्षत्रमाला", latin="SHIVA STOTRAM · PART 2", pill="VERSES 6–10  ·  WITH MEANING",
                        disc=(44, 74, 112), disc2=(214, 222, 232), accent=(30, 52, 92), rays=False),
         "shiva3": dict(deva="शिव नक्षत्रमाला", latin="SHIVA STOTRAM · PART 3", pill="VERSES 11–15  ·  WITH MEANING",
+                       disc=(44, 74, 112), disc2=(214, 222, 232), accent=(30, 52, 92), rays=False),
+        "shiva4": dict(deva="शिव नक्षत्रमाला", latin="SHIVA STOTRAM · PART 4", pill="VERSES 16–20  ·  WITH MEANING",
                        disc=(44, 74, 112), disc2=(214, 222, 232), accent=(30, 52, 92), rays=False)}
 
 def noise(shape, scale, seed, blur):
