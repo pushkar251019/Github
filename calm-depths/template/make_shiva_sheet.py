@@ -12,7 +12,7 @@ s = re.sub(r'00:00 Verse 11\n.*?Verse 15\n', ''.join(f'{"00:00" if i == 0 else c
 s = re.sub(r'Meaning:\n.*?\n\n', 'Meaning:\n' + '\n'.join(f"Verse {v['n']}: {v['meaning']}" for v in vs) + '\n\n', s, flags=re.S)
 s = s.replace('miss Part 4. Parts 1 and 2 (verses 1–10) are on the channel.',
               f'miss Part {n+1}. Parts 1–{n-1} (verses 1–{lo-1}) are on the channel.' if n < 6 else
-              'the complete stotram as one video. Parts 1–5 (verses 1–25) are on the channel.')
+              'miss the complete stotram as one video. Parts 1–5 (verses 1–25) are on the channel.')
 s = s.replace('part 3,', f'part {n},').replace('Part3.mp4 (3:00,', f'Part{n}.mp4 ({length},').replace('Part3.jpg', f'Part{n}.jpg')
 s = s.replace('after Part 2. Add an end screen pointing to Part 2.', f'after Part {n-1}. Add an end screen pointing to Part {n-1}.')
 open(f'exports/CalmDepths_Shiva_Nakshatramala_Part{n}_YouTube_upload.md', 'w').write(s)
