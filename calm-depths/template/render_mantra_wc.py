@@ -40,7 +40,13 @@ DAYS = {"sunday": dict(
     words=[("ॐ", "Om"), ("बृं", "Bṛṁ"), ("बृहस्पतये", "Bṛhaspataye"), ("नमः", "Namaḥ")],
     day="THURSDAY · GURUVAR", deity="Guru Brihaspati · teacher of the gods",
     benefit="Traditionally chanted for wisdom, learning and good fortune",
-    sun=(1470, 236), glow=(255, 210, 110))}
+    sun=(1470, 236), glow=(255, 210, 110)),
+  "friday": dict(
+    mantra="ॐ श्रीं महालक्ष्म्यै नमः", translit="Om Shrīṁ Mahālakṣmyai Namaḥ", meaning="Salutations to Goddess Mahalakshmi",
+    words=[("ॐ", "Om"), ("श्रीं", "Shrīṁ"), ("महालक्ष्म्यै", "Mahālakṣmyai"), ("नमः", "Namaḥ")],
+    day="FRIDAY · SHUKRAVAR", deity="Maa Lakshmi · goddess of abundance and grace",
+    benefit="Traditionally chanted for abundance, prosperity and peace at home",
+    sun=(1470, 236), glow=(255, 190, 170))}
 
 def fit(name, size, text, maxw, wght=None):
     d = ImageDraw.Draw(Image.new("RGB", (8, 8)))

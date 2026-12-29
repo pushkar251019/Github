@@ -23,6 +23,7 @@ ap.add_argument("--minutes", type=float, default=30)
 ap.add_argument("--block", type=int, default=0, help="chants per loop block (even); default: longest steady even run, max 12")
 ap.add_argument("--sep", default="", help="Demucs output dir (separation runs if missing)")
 ap.add_argument("--keep-intro", action="store_true", help="keep Gemini's free-tempo opening (its chants are not counted)")
+ap.add_argument("--range", default="", help="A:B seconds of steady chanting to use (skips auto detection; for messy clips)")
 ap.add_argument("--tol", type=float, default=0.03, help="max relative deviation of a steady gap")
 a = ap.parse_args()
 
@@ -93,6 +94,16 @@ segs = [[filled[0]]]
 for x in filled[1:]:
     q = (x - segs[-1][-1]) / P
     (segs[-1] if abs(q - round(q)) < 0.2 and round(q) >= 1 else segs.append([]) or segs[-1]).append(x)
+if a.range:
+    # manual: steady chanting between A and B. Period = the spacing whose grid lands on the most
+    # silent points (the breaths) of the voice; the breath/phase step below places each chant.
+    A_, B_ = map(float, a.range.split(":"))
+    ef = 20 * np.log10(librosa.feature.rms(y=y, hop_length=128, frame_length=1024)[0] + 1e-6)
+    ef = np.convolve(ef, np.ones(9) / 9, "same"); fqq = sr / 128
+    best = min((np.mean(ef[(np.arange(A_ + p0, B_, Pc) * fqq).astype(int)]), Pc)
+               for Pc in np.arange(0.85 * P0, 1.25 * P0, 0.005) for p0 in np.arange(0, Pc, 0.02))
+    P = float(best[1]); segs = [[A_ + 1.2 * P, B_ - P]]
+    print(f"manual range {A_:.1f}-{B_:.1f}s: period {P:.3f}s")
 # phase: the template match only knows the period, not where a chant BEGINS (choirs sustain, so the
 # matched spot can sit mid-chant). Every chant starts right after the singers' breath, so fold the
 # voice energy over one period per section, find the breath dip, and start each chant where the
@@ -116,7 +127,11 @@ for sg in segs:
     if not real: continue
     dips = grid[real[0]:real[-1] + 1]              # every slot between the first and last real breath
     r = float(np.median([rise(grid[i]) for i in real]))
-    starts += [d + r for d in dips]
+    ss_ = [d + r for d in dips]
+    sung = lambda x: np.mean([at(x + q) > emed - 8 for q in np.arange(0, 2.0, 0.05)]) > 0.6
+    while ss_ and not sung(ss_[-1]): ss_.pop()      # a faint tail sound is not a chant
+    while ss_ and not sung(ss_[0]): ss_.pop(0)
+    starts += ss_
     print(f"section {sg[0]:.1f}-{sg[-1]:.1f}s: {len(dips)} chants, voice rises {r:.2f}s after each breath")
 print(f"sections between pauses: {[len(sg) for sg in segs]}")
 g = np.diff(starts)
