@@ -86,9 +86,41 @@ for x in starts[1:]:
     filled += [filled[-1] + (x - filled[-1]) * q / n for q in range(1, n)] + [x]
 for r_ in rough:
     if r_ > filled[-1] + 0.7 * P: filled.append(r_)
-starts = filled
+# snap: split at real pauses (a gap that is not a whole number of periods), then put each section's
+# chants on its own exact grid (phase = median fit), filling skipped chants. Gemini keeps its tempo
+# across a pause, so this removes detector wobble without moving any chant by more than ~0.3 s.
+segs = [[filled[0]]]
+for x in filled[1:]:
+    q = (x - segs[-1][-1]) / P
+    (segs[-1] if abs(q - round(q)) < 0.2 and round(q) >= 1 else segs.append([]) or segs[-1]).append(x)
+# phase: the template match only knows the period, not where a chant BEGINS (choirs sustain, so the
+# matched spot can sit mid-chant). Every chant starts right after the singers' breath, so fold the
+# voice energy over one period per section, find the breath dip, and start each chant where the
+# voice rises out of it.
+hf = 128; fq = sr / hf
+e = 20 * np.log10(librosa.feature.rms(y=y, hop_length=hf, frame_length=1024)[0] + 1e-6)
+e = np.convolve(e, np.ones(9) / 9, "same"); emed = float(np.median(e))
+at = lambda x: e[min(len(e) - 1, max(0, int(x * fq)))]
+starts = []
+for sg in segs:
+    lo, hi = sg[0] - 1.2 * P, sg[-1] + P
+    ph = np.arange(0, P, 0.02)
+    prof = [np.mean([at(x) for x in np.arange(lo + p0, hi, P)]) for p0 in ph]
+    d0 = lo + ph[int(np.argmin(prof))]
+    def rise(d):                                   # seconds until the voice is back (None: it isn't, within 1 s)
+        x = d
+        while x < d + 1.0 and at(x) < emed - 8: x += 1 / fq
+        return x - d if x < d + 1.0 else None
+    grid = list(np.arange(d0, hi, P))
+    real = [i for i, d in enumerate(grid) if at(d) < emed - 12 and rise(d) is not None]
+    if not real: continue
+    dips = grid[real[0]:real[-1] + 1]              # every slot between the first and last real breath
+    r = float(np.median([rise(grid[i]) for i in real]))
+    starts += [d + r for d in dips]
+    print(f"section {sg[0]:.1f}-{sg[-1]:.1f}s: {len(dips)} chants, voice rises {r:.2f}s after each breath")
+print(f"sections between pauses: {[len(sg) for sg in segs]}")
 g = np.diff(starts)
-print(f"{len(starts)} chants; period {P:.3f}s; gaps {np.round(g, 2).tolist()}")
+print(f"{len(starts)} chants; period {P:.3f}s; starts {np.round(starts, 2).tolist()}")
 
 # ---- 4. loop block: an even number of chants with steady gaps (keeps the A/B melody alternation)
 ok = np.abs(g - P) < a.tol * P

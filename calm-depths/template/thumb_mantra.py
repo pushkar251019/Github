@@ -18,6 +18,8 @@ DAYS = {"sunday": dict(deva="सूर्य मंत्र", latin="OM SURYAYA
                        disc=(150, 170, 200), disc2=(238, 240, 245), accent=(40, 62, 120), rays=False),
         "tuesday": dict(deva="हनुमान मंत्र", latin="OM HUM HANUMATE NAMAH", pill="TUESDAY  ·  30 MINUTES",
                         disc=(196, 64, 22), disc2=(250, 160, 60), accent=(150, 42, 20)),
+        "thursday": dict(deva="गुरु मंत्र", latin="OM BRIM BRIHASPATAYE NAMAH", pill="THURSDAY  ·  30 MINUTES",
+                         disc=(206, 140, 20), disc2=(252, 214, 110), accent=(130, 84, 10)),
         "shiva1": dict(deva="शिव नक्षत्रमाला", latin="SHIVA STOTRAM · PART 1", pill="VERSES 1–5  ·  WITH MEANING",
                        disc=(44, 74, 112), disc2=(214, 222, 232), accent=(30, 52, 92), rays=False),
         "shiva2": dict(deva="शिव नक्षत्रमाला", latin="SHIVA STOTRAM · PART 2", pill="VERSES 6–10  ·  WITH MEANING",
